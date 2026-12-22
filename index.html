@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portale Corsi OSM Partner Bologna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --fucsia: #b3468d; --fucsia-scuro: #6e2456; --fucsia-medio: #8e3470;
+    --fucsia-chiaro: #f6e6f0; --fucsia-velo: #fbf3f8;
+    --testo: #2b2230; --grigio: #7d7483; --linea: #ece6ea; --sfondo: #faf7f9;
+    --verde: #2e7d4f; --verde-chiaro: #e3f2e8; --arancio: #b86e12; --arancio-chiaro: #fcefdc;
+    --rosso: #b3261e; --rosso-chiaro: #fbe9e7;
+    --raggio: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Poppins', Arial, sans-serif; color: var(--testo); background: var(--sfondo); font-size: 14px; line-height: 1.5; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  /* ===== ACCESSO ===== */
+  #login { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--sfondo); z-index: 50; padding: 20px; }
+  #login.nascosto { display: none; }
+  .login-box { background: #fff; border: 1px solid var(--linea); border-radius: 16px; padding: 34px 30px 26px; width: 100%; max-width: 380px; box-shadow: 0 12px 40px rgba(110,36,86,.08); }
+  .login-box img { display: block; width: 120px; margin: 0 auto 6px; }
+  .login-box h1 { font-size: 1.05rem; text-align: center; font-weight: 600; margin-bottom: 22px; }
+  .login-box label { display: block; font-size: .78rem; color: var(--grigio); margin: 12px 0 4px; }
+  .login-box input { width: 100%; }
+  .login-box .btn { width: 100%; margin-top: 20px; justify-content: center; padding: 11px; }
+  #login-errore { display: none; margin-top: 14px; padding: 10px 12px; border-radius: 8px; background: var(--rosso-chiaro); color: var(--rosso); font-size: .84rem; }
+  #login-errore.visibile { display: block; }
+  #caricamento { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(250,247,249,.9); z-index: 60; font-weight: 500; color: var(--fucsia-scuro); }
+
+  /* ===== BARRA ===== */
+  header.barra { display: none; position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--linea); }
+  header.barra.visibile { display: block; }
+  .barra-dentro { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 8px 20px; }
+  .marchio { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .marchio img { width: 46px; height: 46px; }
+  .marchio div { line-height: 1.2; }
+  .marchio strong { display: block; font-size: .92rem; color: var(--fucsia-scuro); }
+  .marchio span { font-size: .72rem; color: var(--grigio); }
+  nav.menu { display: flex; gap: 4px; overflow-x: auto; flex: 1; }
+  nav.menu button { background: none; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 500; color: var(--grigio); white-space: nowrap; }
+  nav.menu button:hover { background: var(--fucsia-velo); color: var(--fucsia-scuro); }
+  nav.menu button.attivo { background: var(--fucsia-chiaro); color: var(--fucsia-scuro); }
+  .utente { display: flex; align-items: center; gap: 10px; flex-shrink: 0; font-size: .8rem; color: var(--grigio); }
+
+  main { max-width: 1240px; margin: 0 auto; padding: 26px 20px 80px; }
+
+  /* ===== ELEMENTI COMUNI ===== */
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--linea); background: #fff; padding: 7px 14px; border-radius: 8px; font-weight: 500; font-size: .84rem; transition: background .15s, border-color .15s; }
+  .btn:hover { border-color: var(--fucsia); color: var(--fucsia-scuro); }
+  .btn.primario { background: var(--fucsia); border-color: var(--fucsia); color: #fff; }
+  .btn.primario:hover { background: var(--fucsia-medio); color: #fff; }
+  .btn.piccolo { padding: 4px 10px; font-size: .78rem; }
+  .btn.pericolo:hover { border-color: var(--rosso); color: var(--rosso); }
+  .btn-x { border: none; background: none; color: var(--grigio); font-size: 1.1rem; line-height: 1; padding: 4px 8px; border-radius: 6px; }
+  .btn-x:hover { background: var(--rosso-chiaro); color: var(--rosso); }
+  .link { background: none; border: none; color: var(--fucsia-scuro); font-weight: 500; text-align: left; padding: 0; }
+  .link:hover { text-decoration: underline; }
+  input[type=text], input[type=email], input[type=password], input[type=date], input[type=search], select, textarea {
+    border: 1px solid var(--linea); border-radius: 8px; padding: 7px 10px; background: #fff; outline: none; min-width: 0;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--fucsia); box-shadow: 0 0 0 3px var(--fucsia-chiaro); }
+  textarea { resize: vertical; width: 100%; }
+  input:disabled, select:disabled, textarea:disabled { background: var(--sfondo); color: var(--testo); }
+
+  .testata { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+  .testata h1 { font-size: 1.45rem; font-weight: 600; line-height: 1.25; }
+  .testata p { color: var(--grigio); font-size: .86rem; }
+  .testata .azioni { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .briciole { font-size: .8rem; color: var(--grigio); margin-bottom: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .briciole .link { font-weight: 400; color: var(--grigio); }
+  .briciole .link:hover { color: var(--fucsia-scuro); }
+
+  .riquadro { background: #fff; border: 1px solid var(--linea); border-radius: var(--raggio); padding: 18px 20px; margin-bottom: 18px; }
+  .riquadro h2 { font-size: .98rem; font-weight: 600; margin-bottom: 12px; }
+  .vuoto { padding: 30px 20px; text-align: center; color: var(--grigio); font-size: .88rem; }
+
+  .numeri { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .numero { background: #fff; border: 1px solid var(--linea); border-radius: var(--raggio); padding: 14px 16px; }
+  .numero b { display: block; font-size: 1.5rem; font-weight: 600; color: var(--fucsia-scuro); line-height: 1.2; }
+  .numero span { font-size: .78rem; color: var(--grigio); }
+
+  .etichetta { display: inline-block; font-size: .72rem; font-weight: 600; padding: 2px 9px; border-radius: 20px; white-space: nowrap; }
+  .et-fatto { background: var(--verde-chiaro); color: var(--verde); }
+  .et-programma { background: var(--fucsia-chiaro); color: var(--fucsia-scuro); }
+  .et-assente { background: var(--arancio-chiaro); color: var(--arancio); }
+  .et-tipo-pagante { background: #eef0f3; color: #4a5560; }
+  .et-tipo-gratis { background: #e4f1f7; color: #23607c; }
+  .et-tipo-interno { background: var(--fucsia-chiaro); color: var(--fucsia-scuro); }
+  .et-tipo-ripetente { background: var(--arancio-chiaro); color: var(--arancio); }
+
+  /* ===== CALENDARIO ===== */
+  .mese-titolo { font-size: .78rem; font-weight: 600; text-transform: capitalize; color: var(--grigio); margin: 18px 0 8px; }
+  .mese-titolo:first-child { margin-top: 0; }
+  .riga-ed { display: flex; align-items: center; gap: 14px; width: 100%; background: #fff; border: 1px solid var(--linea); border-radius: var(--raggio); padding: 10px 14px; margin-bottom: 8px; text-align: left; transition: border-color .15s; }
+  .riga-ed:hover { border-color: var(--fucsia); }
+  .riga-ed .data-box { width: 52px; flex-shrink: 0; text-align: center; line-height: 1.1; }
+  .riga-ed .data-box b { display: block; font-size: 1.3rem; font-weight: 600; }
+  .riga-ed .data-box span { font-size: .7rem; color: var(--grigio); text-transform: uppercase; }
+  .riga-ed .barretta { width: 4px; align-self: stretch; border-radius: 4px; flex-shrink: 0; }
+  .riga-ed .info { flex: 1; min-width: 0; }
+  .riga-ed .info strong { display: block; font-weight: 600; }
+  .riga-ed .info small { color: var(--grigio); font-size: .78rem; }
+  .riga-ed .conti { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* ===== CORSI ===== */
+  .griglia-corsi { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .scheda-corso { background: #fff; border: 1px solid var(--linea); border-radius: var(--raggio); padding: 18px; text-align: left; border-top: 4px solid var(--colore, var(--fucsia)); transition: box-shadow .15s, transform .15s; display: flex; flex-direction: column; gap: 10px; min-height: 150px; }
+  .scheda-corso:hover { box-shadow: 0 8px 24px rgba(110,36,86,.09); transform: translateY(-1px); }
+  .scheda-corso h3 { font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+  .scheda-corso .prossima { font-size: .82rem; color: var(--grigio); }
+  .scheda-corso .prossima b { color: var(--testo); font-weight: 500; }
+  .scheda-corso .piede { margin-top: auto; display: flex; gap: 14px; font-size: .78rem; color: var(--grigio); }
+  .scheda-corso .piede b { color: var(--testo); }
+  .scheda-nuovo { border: 2px dashed #ddd3da; background: transparent; align-items: center; justify-content: center; color: var(--fucsia-scuro); font-weight: 600; }
+  .scheda-nuovo:hover { border-color: var(--fucsia); background: var(--fucsia-velo); }
+
+  .campi { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 16px; }
+  .campo label { display: block; font-size: .74rem; color: var(--grigio); margin-bottom: 4px; }
+  .campo input, .campo select, .campo textarea { width: 100%; }
+  .campo.largo { grid-column: 1 / -1; }
+  .colori { display: flex; gap: 8px; flex-wrap: wrap; }
+  .colori button { width: 28px; height: 28px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--linea); }
+  .colori button.scelto { box-shadow: 0 0 0 2px var(--testo); }
+
+  .elenco-ed { display: flex; flex-direction: column; }
+  .elenco-ed .riga-ed.passata { opacity: .78; }
+
+  /* ===== TABELLE ===== */
+  .tabella-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: .72rem; font-weight: 600; color: var(--grigio); padding: 8px 10px; border-bottom: 1px solid var(--linea); white-space: nowrap; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--linea); vertical-align: middle; font-size: .86rem; }
+  tr:last-child td { border-bottom: none; }
+  td.num { color: var(--grigio); width: 32px; }
+  td small { color: var(--grigio); font-size: .76rem; display: block; }
+  td select { padding: 5px 8px; font-size: .82rem; }
+  td input[type=text] { padding: 5px 8px; font-size: .82rem; width: 100%; min-width: 120px; }
+  .btn-presenza { border: 1px solid var(--linea); background: #fff; border-radius: 20px; padding: 4px 12px; font-size: .78rem; font-weight: 600; color: var(--grigio); white-space: nowrap; }
+  .btn-presenza:hover { border-color: var(--verde); color: var(--verde); }
+  .btn-presenza.si { background: var(--verde); border-color: var(--verde); color: #fff; }
+
+  .iscrivi { position: relative; margin-bottom: 14px; }
+  .iscrivi input { width: 100%; padding: 10px 12px; }
+  .risultati { position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; background: #fff; border: 1px solid var(--linea); border-radius: var(--raggio); box-shadow: 0 12px 30px rgba(0,0,0,.08); z-index: 10; max-height: 340px; overflow-y: auto; display: none; }
+  .risultati.aperti { display: block; }
+  .risultati button { display: block; width: 100%; text-align: left; border: none; background: none; padding: 9px 14px; border-bottom: 1px solid var(--linea); }
+  .risultati button:last-child { border-bottom: none; }
+  .risultati button:hover { background: var(--fucsia-velo); }
+  .risultati button small { color: var(--grigio); font-size: .76rem; }
+  .risultati .nessuno { padding: 12px 14px; color: var(--grigio); font-size: .84rem; }
+  .conteggi-tipo { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+
+  /* ===== CLIENTI (ALBERO) ===== */
+  .albero .nodo { background: #fff; border: 1px solid var(--linea); border-radius: var(--raggio); margin-bottom: 10px; }
+  .albero .nodo .nodo { border-radius: 8px; margin: 0 0 8px; }
+  .riga-nodo { display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-wrap: wrap; }
+  .freccia { border: none; background: none; width: 26px; height: 26px; border-radius: 6px; color: var(--grigio); transition: transform .15s; flex-shrink: 0; }
+  .freccia:hover { background: var(--fucsia-velo); }
+  .freccia.aperta { transform: rotate(90deg); }
+  .pallino { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .p-partner { background: var(--fucsia-scuro); }
+  .p-consulente { background: var(--fucsia); }
+  .p-azienda { background: #d9a3c5; }
+  .nome-nodo { border: 1px solid transparent !important; background: transparent !important; font-weight: 600; padding: 4px 8px !important; flex: 1; min-width: 140px !important; max-width: 360px; }
+  .nome-nodo:hover:not(:disabled) { border-color: var(--linea) !important; }
+  .nome-nodo:focus { background: #fff !important; border-color: var(--fucsia) !important; }
+  .tipo-nodo { font-size: .68rem; color: var(--grigio); text-transform: uppercase; letter-spacing: .03em; width: 74px; flex-shrink: 0; }
+  .conteggio { font-size: .76rem; color: var(--grigio); margin-left: auto; white-space: nowrap; }
+  .figli { padding: 0 12px 4px 34px; display: none; }
+  .figli.aperti { display: block; }
+  .nodo-azienda { background: var(--fucsia-velo) !important; }
+  .persone { padding: 0 12px 10px 46px; display: none; }
+  .persone.aperti { display: block; }
+  .persona { display: flex; align-items: center; gap: 10px; padding: 6px 10px; background: #fff; border: 1px solid var(--linea); border-radius: 8px; margin-bottom: 6px; }
+  .persona .link { flex: 1; }
+  .nuova-persona { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .nuova-persona input { flex: 1; min-width: 120px; }
+
+  /* ===== MODALE ===== */
+  #modale { position: fixed; inset: 0; background: rgba(43,34,48,.45); display: none; align-items: flex-start; justify-content: center; z-index: 40; padding: 40px 16px; overflow-y: auto; }
+  #modale.aperta { display: flex; }
+  .modale-box { background: #fff; border-radius: 14px; width: 100%; max-width: 760px; padding: 24px 26px; position: relative; box-shadow: 0 20px 60px rgba(0,0,0,.2); }
+  .modale-box.stretta { max-width: 520px; }
+  .modale-box > .btn-x { position: absolute; top: 14px; right: 14px; }
+  .modale-box h2 { font-size: 1.2rem; font-weight: 600; margin-bottom: 4px; padding-right: 30px; }
+  .modale-box .sotto { color: var(--grigio); font-size: .84rem; margin-bottom: 18px; }
+  .modale-box h3 { font-size: .9rem; font-weight: 600; margin: 22px 0 8px; }
+  .modale-piede { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+  .gerarchia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
+  .gerarchia div { background: var(--fucsia-velo); border-radius: 8px; padding: 8px 12px; }
+  .gerarchia span { display: block; font-size: .7rem; color: var(--grigio); }
+  .gerarchia b { font-weight: 600; font-size: .86rem; }
+
+  #avviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--testo); color: #fff; padding: 10px 18px; border-radius: 10px; font-size: .86rem; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 70; max-width: calc(100vw - 32px); }
+  #avviso.visibile { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  body.sola-lettura [data-edit] { display: none !important; }
+
+  @media (max-width: 760px) {
+    .barra-dentro { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+    nav.menu { order: 3; flex-basis: 100%; }
+    .utente { margin-left: auto; }
+    .utente span { display: none; }
+    main { padding: 18px 12px 60px; }
+    .gerarchia { grid-template-columns: 1fr; }
+    .figli { padding-left: 12px; }
+    .persone { padding-left: 16px; }
+    .tipo-nodo { display: none; }
+    .riga-ed { flex-wrap: wrap; }
+    .riga-ed .conti { width: 100%; justify-content: flex-start; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ACCESSO ===== -->
+<div id="login">
+  <div class="login-box">
+    <img src="data:image/png;base64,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" alt="OSM Partner">
+    <h1>Portale Corsi Interaziendali</h1>
+    <label for="login-email">Email</label>
+    <input type="email" id="login-email" autocomplete="username">
+    <label for="login-password">Password</label>
+    <input type="password" id="login-password" autocomplete="current-password">
+    <button class="btn primario" id="login-btn" type="button">Accedi</button>
+    <div id="login-errore"></div>
+  </div>
+</div>
+<div id="caricamento">Caricamento dati…</div>
+
+<!-- ===== BARRA ===== -->
+<header class="barra" id="barra">
+  <div class="barra-dentro">
+    <div class="marchio">
+      <img src="data:image/png;base64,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" alt="">
+      <div><strong>Corsi Interaziendali</strong><span>OSM Partner Bologna</span></div>
+    </div>
+    <nav class="menu" id="menu">
+      <button data-azione="pagina" data-pagina="calendario">Calendario</button>
+      <button data-azione="pagina" data-pagina="corsi">Corsi</button>
+      <button data-azione="pagina" data-pagina="clienti">Clienti</button>
+      <button data-azione="pagina" data-pagina="admin" id="menu-admin" style="display:none">Amministrazione</button>
+    </nav>
+    <div class="utente"><span id="utente-nome"></span><button class="btn piccolo" data-azione="esci">Esci</button></div>
+  </div>
+</header>
+
+<main id="contenuto"></main>
+
+<div id="modale"><div class="modale-box" id="modale-box"></div></div>
+<div id="avviso"></div>
+
+<!-- ===== FIREBASE ===== -->
+<script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.8.1/firebase-auth-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyDMwBTaewsaXajevMR3rpaKGKvAJ51iAfk",
+    authDomain: "academy-beauty-f05ae.firebaseapp.com",
+    projectId: "academy-beauty-f05ae",
+    storageBucket: "academy-beauty-f05ae.firebasestorage.app",
+    messagingSenderId: "112109525390",
+    appId: "1:112109525390:web:58338eea91923b9e8c2cdf"
+  };
+  const _fbApp = firebase.initializeApp(firebaseConfig);
+  const db = firebase.firestore();
+</script>
+<script src="https://osm-business-club.github.io/osm-comune/osm-comune.js"></script>
+<script>
+  /* Codice comune dei portali OSM (repository osm-comune): accesso sicuro, salvataggi protetti,
+     sincronizzazione tra colleghi. Se non si è caricato il portale non può funzionare: lo dice. */
+  if (typeof accessoOsmLogin !== 'function') {
+    window.addEventListener('DOMContentLoaded', function() {
+      document.body.innerHTML = '<div style="font:16px/1.5 system-ui,sans-serif;max-width:460px;margin:80px auto;padding:28px 24px;text-align:center;color:#2b2230;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.15);">'
+        + 'Non è stato possibile caricare il portale.<br>Controlla la connessione e ricarica la pagina.<br><br>'
+        + '<button onclick="location.reload()" style="padding:10px 22px;border:none;border-radius:8px;background:#b3468d;color:#fff;font:inherit;cursor:pointer;">Ricarica</button></div>';
+    });
+  }
+</script>
+
+<script>
+/* =====================================================================
+   PORTALE CORSI INTERAZIENDALI — OSM PARTNER BOLOGNA
+   Dati: Firestore, documento portali/corsi-interaziendali
+   ===================================================================== */
+
+const DOC_ID = 'corsi-interaziendali';
+const LOGO = document.querySelector('.marchio img').getAttribute('src');
+
+const TIPI = [
+  { v: 'pagante',   l: 'Pagante' },
+  { v: 'gratis',    l: 'Gratis' },
+  { v: 'interno',   l: 'Interno OSM' },
+  { v: 'ripetente', l: 'Ripetente' }
+];
+const COLORI = ['#b3468d', '#6e2456', '#2f6f8f', '#c27c1a', '#5a4fa0', '#3c8d5a', '#b33a3a', '#4a5560'];
+
+/* Corsi a calendario 2027 (calendario Google "OSM EMILIAROMAGNA - BOLOGNA").
+   Academy Star non è nel calendario: è il giorno prima di ogni Academy Dreams.
+   Si caricano solo la prima volta, quando il portale è ancora vuoto. */
+const CORSI_INIZIALI = [
+  ['Corso Leadership Base', '#b3468d', ['2027-01-12','2027-02-09','2027-03-09','2027-04-06','2027-05-04','2027-06-08','2027-07-06','2027-08-03','2027-09-07','2027-10-05','2027-11-02','2027-12-02']],
+  ['Corso Effective Manager', '#6e2456', ['2027-01-14','2027-02-18','2027-03-18','2027-04-13','2027-05-06','2027-06-15','2027-07-13','2027-08-05','2027-09-14','2027-10-07','2027-11-04','2027-12-07']],
+  ['Academy E.T.U.', '#2f6f8f', ['2027-02-25','2027-04-01','2027-04-29','2027-06-24','2027-07-29','2027-08-26','2027-09-30','2027-11-25']],
+  ['Academy Star', '#c27c1a', ['2027-02-10','2027-03-09','2027-04-06','2027-06-08','2027-07-06','2027-09-08','2027-11-09']],
+  ['Academy Dreams', '#5a4fa0', ['2027-02-11','2027-03-10','2027-04-07','2027-06-09','2027-07-07','2027-09-09','2027-11-10']],
+  ['Academy Plus', '#3c8d5a', ['2027-02-12','2027-03-11','2027-04-08','2027-06-10','2027-07-08','2027-09-10','2027-11-11']]
+];
+
+let state = {
+  corsi: [],
+  partners: [],
+  authAdmin: null,
+  authUsers: [],
+  corsiInizialiCaricati: false
+};
+
+/* Stato dell'interfaccia: non viene salvato */
+const ui = {
+  pagina: 'calendario',
+  corsoId: null,
+  edizioneId: null,
+  mostraPassate: false,
+  cercaClienti: '',
+  aperti: new Set(),
+  modale: null
+};
+let sessione = null;
+
+// ===================== UTILITÀ =====================
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+function pad(n) { return String(n).padStart(2, '0'); }
+function oggi() { const t = new Date(); return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }
+const GIORNI = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'];
+const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+function dataDa(s) { const p = String(s || '').split('-').map(Number); return new Date(p[0], (p[1] || 1) - 1, p[2] || 1); }
+function fmtData(s) { if (!s) return ''; const d = dataDa(s); return GIORNI[d.getDay()] + ' ' + d.getDate() + ' ' + MESI[d.getMonth()] + ' ' + d.getFullYear(); }
+function fmtBreve(s) { if (!s) return ''; const d = dataDa(s); return d.getDate() + ' ' + MESI[d.getMonth()].slice(0, 3) + ' ' + d.getFullYear(); }
+function fmtEdizione(ed) { return ed.dataFine && ed.dataFine !== ed.data ? fmtData(ed.data) + ' – ' + fmtData(ed.dataFine) : fmtData(ed.data); }
+function nomePersona(p) { return ((p.nome || '') + ' ' + (p.cognome || '')).trim() || 'Senza nome'; }
+function etichettaTipo(v) { const t = TIPI.find(x => x.v === v) || TIPI[0]; return '<span class="etichetta et-tipo-' + t.v + '">' + esc(t.l) + '</span>'; }
+function nomeTipo(v) { return (TIPI.find(x => x.v === v) || TIPI[0]).l; }
+function avviso(t) {
+  const a = document.getElementById('avviso');
+  a.textContent = t; a.classList.add('visibile');
+  clearTimeout(avviso._t); avviso._t = setTimeout(() => a.classList.remove('visibile'), 2600);
+}
+function solaLettura() { return !sessione || sessione.ruolo === 'consulente'; }
+function seEsiste(v, d) { return Array.isArray(v) ? v : d; }
+
+// ===================== DATI: NORMALIZZAZIONE =====================
+function normalizza() {
+  state.corsi = seEsiste(state.corsi, []);
+  state.partners = seEsiste(state.partners, []);
+  state.authUsers = seEsiste(state.authUsers, []);
+  state.corsi.forEach(c => {
+    c.edizioni = seEsiste(c.edizioni, []);
+    c.edizioni.forEach(e => { e.iscritti = seEsiste(e.iscritti, []); });
+  });
+  state.partners.forEach(p => {
+    p.consulenti = seEsiste(p.consulenti, []);
+    p.consulenti.forEach(c => {
+      c.aziende = seEsiste(c.aziende, []);
+      c.aziende.forEach(a => { a.persone = seEsiste(a.persone, []); });
+    });
+  });
+}
+
+function corsiIniziali() {
+  return CORSI_INIZIALI.map(([nome, colore, date]) => ({
+    id: uid(), nome, colore, descrizione: '',
+    edizioni: date.map(d => ({ id: uid(), data: d, dataFine: '', orario: '', luogo: '', note: '', iscritti: [] }))
+  }));
+}
+
+// ===================== RICERCHE =====================
+function trovaCorso(id) { return state.corsi.find(c => c.id === id) || null; }
+function trovaEdizione(cid, eid) { const c = trovaCorso(cid); return c ? (c.edizioni.find(e => e.id === eid) || null) : null; }
+function edizioniOrdinate(c) { return c.edizioni.slice().sort((a, b) => (a.data || '').localeCompare(b.data || '')); }
+
+/* Mappa id cliente → { persona, azienda, consulente, partner } */
+function indicePersone() {
+  const m = new Map();
+  state.partners.forEach(p => p.consulenti.forEach(c => c.aziende.forEach(a => a.persone.forEach(pe => {
+    m.set(pe.id, { persona: pe, azienda: a, consulente: c, partner: p });
+  }))));
+  return m;
+}
+
+/* Tutte le iscrizioni di un cliente, in ordine di data */
+function storiaPersona(pid) {
+  const out = [];
+  state.corsi.forEach(c => c.edizioni.forEach(e => e.iscritti.forEach(i => {
+    if (i.personaId === pid) out.push({ corso: c, ed: e, isc: i });
+  })));
+  return out.sort((a, b) => (a.ed.data || '').localeCompare(b.ed.data || ''));
+}
+function statoIscrizione(ed, isc) {
+  if (isc.presente) return 'fatto';
+  return (ed.dataFine || ed.data) >= oggi() ? 'programma' : 'assente';
+}
+function etichettaStato(s) {
+  if (s === 'fatto') return '<span class="etichetta et-fatto">Fatto</span>';
+  if (s === 'programma') return '<span class="etichetta et-programma">Iscritto</span>';
+  return '<span class="etichetta et-assente">Presenza non confermata</span>';
+}
+
+/* Nodo dell'albero clienti per livello e id */
+function trovaNodo(livello, id) {
+  for (const p of state.partners) {
+    if (livello === 'partner' && p.id === id) return { nodo: p, lista: state.partners };
+    for (const c of p.consulenti) {
+      if (livello === 'consulente' && c.id === id) return { nodo: c, lista: p.consulenti };
+      for (const a of c.aziende) {
+        if (livello === 'azienda' && a.id === id) return { nodo: a, lista: c.aziende };
+        for (const pe of a.persone) {
+          if (livello === 'persona' && pe.id === id) return { nodo: pe, lista: a.persone };
+        }
+      }
+    }
+  }
+  return null;
+}
+function personeDelNodo(livello, nodo) {
+  if (livello === 'persona') return [nodo];
+  if (livello === 'azienda') return nodo.persone;
+  if (livello === 'consulente') return nodo.aziende.flatMap(a => a.persone);
+  return nodo.consulenti.flatMap(c => c.aziende.flatMap(a => a.persone));
+}
+
+// ===================== SALVATAGGIO E SINCRONIZZAZIONE =====================
+const _sync = creaSincronizzazione({
+  ref: () => db.collection('portali').doc(DOC_ID),
+  leggiLocale: () => state,
+  applica: function(dati) {
+    Object.keys(state).forEach(k => { if (!(k in dati)) delete state[k]; });
+    Object.assign(state, dati);
+    normalizza();
+  },
+  aggiornaVista: function() {
+    const y = window.scrollY;
+    disegna();
+    window.scrollTo(0, y);
+  }
+});
+
+async function save() {
+  if (solaLettura()) return false;
+  return salvataggioSicuro(() => _sync.salva(), state, save);
+}
+
+async function load() {
+  try {
+    const snap = await db.collection('portali').doc(DOC_ID).get();
+    _datiCaricati = true; // lettura riuscita: da qui in poi è sicuro salvare
+    _sync.impostaBase(snap.exists ? snap.data() : null);
+    if (snap.exists) Object.assign(state, snap.data());
+  } catch (e) {
+    console.error('[Corsi] Errore caricamento Firestore:', e);
+    return false;
+  }
+  if (!state.authAdmin) state.authAdmin = { email: 'l.gorgo@osmpartnerbologna.it', nome: 'Lorenzo', cognome: 'Gorgò' };
+  normalizza();
+  return true;
+}
+
+// ===================== ACCESSO =====================
+function profiloPerEmail(email) {
+  const e = (email || '').toLowerCase();
+  const a = state.authAdmin;
+  if (a && (a.email || '').toLowerCase() === e) return { ruolo: 'admin', email: a.email, nome: a.nome || 'Admin', cognome: a.cognome || '' };
+  const u = state.authUsers.find(x => (x.email || '').toLowerCase() === e);
+  if (u) return { ruolo: u.ruolo || 'collaboratore', email: u.email, nome: u.nome || '', cognome: u.cognome || '' };
+  return null;
+}
+
+function erroreLogin(t) {
+  const el = document.getElementById('login-errore');
+  el.textContent = t; el.classList.toggle('visibile', !!t);
+}
+
+async function entra(email) {
+  document.getElementById('caricamento').style.display = 'flex';
+  const ok = await load();
+  document.getElementById('caricamento').style.display = 'none';
+  if (!ok) {
+    await accessoOsmLogout();
+    erroreLogin('Impossibile leggere i dati: controlla la connessione oppure chiedi all\'amministratore di abilitarti all\'Accesso OSM.');
+    return false;
+  }
+  const prof = profiloPerEmail(email);
+  if (!prof) {
+    await accessoOsmLogout();
+    erroreLogin('Il tuo accesso OSM è valido, ma non sei abilitato a questo portale: chiedi all\'amministratore di aggiungerti.');
+    return false;
+  }
+  sessione = prof;
+  _sync.avviaAscolto();
+  document.body.classList.toggle('sola-lettura', sessione.ruolo === 'consulente');
+  document.getElementById('login').classList.add('nascosto');
+  document.getElementById('barra').classList.add('visibile');
+  document.getElementById('utente-nome').textContent = (sessione.nome + ' ' + sessione.cognome).trim() || sessione.email;
+  document.getElementById('menu-admin').style.display = sessione.ruolo === 'admin' ? '' : 'none';
+
+  // Primo avvio: si caricano i corsi a calendario (una volta sola)
+  if (!state.corsiInizialiCaricati && state.corsi.length === 0 && !solaLettura()) {
+    state.corsi = corsiIniziali();
+    state.corsiInizialiCaricati = true;
+    save();
+  }
+  disegna();
+  return true;
+}
+
+async function login() {
+  erroreLogin('');
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const pwd = document.getElementById('login-password').value;
+  if (!email || !pwd) { erroreLogin('Inserisci email e password.'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Accesso in corso…';
+  const esito = await accessoOsmLogin(email, pwd, async () => null);
+  btn.disabled = false; btn.textContent = 'Accedi';
+  if (!esito.ok) { erroreLogin(esito.messaggio); return; }
+  await entra(email);
+}
+
+async function esci() {
+  await accessoOsmLogout();
+  location.reload();
+}
+
+// ===================== DISEGNO PAGINE =====================
+function disegna() {
+  document.querySelectorAll('#menu button[data-pagina]').forEach(b => b.classList.toggle('attivo', b.dataset.pagina === ui.pagina));
+  const box = document.getElementById('contenuto');
+  if (ui.pagina === 'calendario') box.innerHTML = paginaCalendario();
+  else if (ui.pagina === 'corsi') box.innerHTML = ui.edizioneId ? paginaEdizione() : (ui.corsoId ? paginaCorso() : paginaCorsi());
+  else if (ui.pagina === 'clienti') box.innerHTML = paginaClienti();
+  else if (ui.pagina === 'admin') box.innerHTML = paginaAdmin();
+  if (ui.modale) disegnaModale();
+  bloccaSeSolaLettura();
+}
+
+function bloccaSeSolaLettura() {
+  if (!solaLettura()) return;
+  document.querySelectorAll('#contenuto input, #contenuto select, #contenuto textarea, #modale input, #modale select, #modale textarea').forEach(el => {
+    if (!el.classList.contains('sempre-attivo')) el.disabled = true;
+  });
+  document.querySelectorAll('.btn-presenza').forEach(b => { b.disabled = true; });
+}
+
+/* Riga di un'edizione (usata in Calendario e nella scheda del corso) */
+function rigaEdizione(c, ed, conNomeCorso) {
+  const d = dataDa(ed.data);
+  const presenti = ed.iscritti.filter(i => i.presente).length;
+  const passata = (ed.dataFine || ed.data) < oggi();
+  const dettagli = [conNomeCorso ? fmtEdizione(ed) : '', ed.orario, ed.luogo].filter(Boolean).join(' · ');
+  return '<button class="riga-ed' + (passata ? ' passata' : '') + '" data-azione="apriEdizione" data-corso="' + esc(c.id) + '" data-ed="' + esc(ed.id) + '">'
+    + '<div class="data-box"><b>' + d.getDate() + '</b><span>' + MESI[d.getMonth()].slice(0, 3) + ' ' + String(d.getFullYear()).slice(2) + '</span></div>'
+    + '<div class="barretta" style="background:' + esc(c.colore || COLORI[0]) + '"></div>'
+    + '<div class="info"><strong>' + esc(conNomeCorso ? c.nome : fmtEdizione(ed)) + '</strong><small>' + esc(dettagli || (passata ? 'Edizione passata' : 'Prossima edizione')) + '</small></div>'
+    + '<div class="conti"><span class="etichetta et-tipo-pagante">' + ed.iscritti.length + ' iscritti</span>'
+    + (presenti ? '<span class="etichetta et-fatto">' + presenti + ' presenti</span>' : '')
+    + '</div></button>';
+}
+
+// ----- CALENDARIO -----
+function paginaCalendario() {
+  const t = oggi();
+  const tutte = [];
+  state.corsi.forEach(c => c.edizioni.forEach(e => tutte.push({ c, e })));
+  tutte.sort((a, b) => (a.e.data || '').localeCompare(b.e.data || ''));
+  const prossime = tutte.filter(x => (x.e.dataFine || x.e.data) >= t);
+  const daConfermare = tutte.filter(x => (x.e.dataFine || x.e.data) < t && x.e.iscritti.some(i => !i.presente));
+  const anno = t.slice(0, 4);
+  const presenzeAnno = tutte.filter(x => (x.e.data || '').startsWith(anno)).reduce((s, x) => s + x.e.iscritti.filter(i => i.presente).length, 0);
+  const iscrittiProssime = prossime.reduce((s, x) => s + x.e.iscritti.length, 0);
+  const clienti = indicePersone().size;
+
+  let h = '<div class="testata"><div><h1>Calendario corsi</h1><p>Le prossime edizioni di tutti i corsi interaziendali</p></div></div>';
+  h += '<div class="numeri">'
+    + '<div class="numero"><b>' + prossime.length + '</b><span>Edizioni in programma</span></div>'
+    + '<div class="numero"><b>' + iscrittiProssime + '</b><span>Iscritti alle prossime edizioni</span></div>'
+    + '<div class="numero"><b>' + presenzeAnno + '</b><span>Presenze confermate nel ' + anno + '</span></div>'
+    + '<div class="numero"><b>' + clienti + '</b><span>Clienti in anagrafica</span></div>'
+    + '</div>';
+
+  if (daConfermare.length) {
+    h += '<div class="riquadro"><h2>Presenze da confermare</h2><p style="color:var(--grigio);font-size:.84rem;margin:-6px 0 12px">Edizioni già svolte con iscritti non ancora segnati come presenti.</p>';
+    daConfermare.forEach(x => { h += rigaEdizione(x.c, x.e, true); });
+    h += '</div>';
+  }
+
+  h += '<div class="riquadro"><h2>Prossime edizioni</h2>';
+  if (!prossime.length) h += '<div class="vuoto">Nessuna edizione in programma. Aggiungine una dalla scheda di un corso.</div>';
+  let mese = '';
+  prossime.forEach(x => {
+    const d = dataDa(x.e.data);
+    const m = MESI[d.getMonth()] + ' ' + d.getFullYear();
+    if (m !== mese) { h += '<div class="mese-titolo">' + m + '</div>'; mese = m; }
+    h += rigaEdizione(x.c, x.e, true);
+  });
+  h += '</div>';
+  return h;
+}
+
+// ----- ELENCO CORSI -----
+function paginaCorsi() {
+  const t = oggi();
+  let h = '<div class="testata"><div><h1>Corsi</h1><p>Una sezione per ogni corso interaziendale a calendario</p></div>'
+    + '<div class="azioni"><button class="btn primario" data-azione="nuovoCorso" data-edit>+ Nuovo corso</button></div></div>';
+  h += '<div class="griglia-corsi">';
+  state.corsi.forEach(c => {
+    const ord = edizioniOrdinate(c);
+    const prossima = ord.find(e => (e.dataFine || e.data) >= t);
+    const presenti = c.edizioni.reduce((s, e) => s + e.iscritti.filter(i => i.presente).length, 0);
+    h += '<button class="scheda-corso" style="--colore:' + esc(c.colore || COLORI[0]) + '" data-azione="apriCorso" data-id="' + esc(c.id) + '">'
+      + '<h3>' + esc(c.nome) + '</h3>'
+      + '<div class="prossima">' + (prossima ? 'Prossima edizione: <b>' + esc(fmtBreve(prossima.data)) + '</b>' : 'Nessuna edizione in programma') + '</div>'
+      + '<div class="piede"><span><b>' + c.edizioni.length + '</b> edizioni</span><span><b>' + presenti + '</b> presenze</span></div>'
+      + '</button>';
+  });
+  h += '<button class="scheda-corso scheda-nuovo" data-azione="nuovoCorso" data-edit>+ Aggiungi un corso</button>';
+  h += '</div>';
+  return h;
+}
+
+// ----- SCHEDA CORSO -----
+function paginaCorso() {
+  const c = trovaCorso(ui.corsoId);
+  if (!c) { ui.corsoId = null; return paginaCorsi(); }
+  const t = oggi();
+  const ord = edizioniOrdinate(c);
+  const future = ord.filter(e => (e.dataFine || e.data) >= t);
+  const passate = ord.filter(e => (e.dataFine || e.data) < t).reverse();
+  const presenti = c.edizioni.reduce((s, e) => s + e.iscritti.filter(i => i.presente).length, 0);
+  const id = esc(c.id);
+
+  let h = '<div class="briciole"><button class="link" data-azione="pagina" data-pagina="corsi">Corsi</button><span>›</span><span>' + esc(c.nome) + '</span></div>';
+  h += '<div class="testata"><div><h1>' + esc(c.nome) + '</h1><p>' + c.edizioni.length + ' edizioni · ' + presenti + ' presenze confermate</p></div>'
+    + '<div class="azioni"><button class="btn primario" data-azione="nuovaEdizione" data-edit>+ Nuova edizione</button></div></div>';
+
+  h += '<div class="riquadro"><h2>Dati del corso</h2><div class="campi">'
+    + '<div class="campo"><label>Nome del corso</label><input type="text" value="' + esc(c.nome) + '" data-cambia="corso" data-id="' + id + '" data-campo="nome" data-ridisegna="si"></div>'
+    + '<div class="campo"><label>Colore</label><div class="colori">' + COLORI.map(col => '<button type="button" class="' + (col === c.colore ? 'scelto' : '') + '" style="background:' + col + '" data-azione="coloreCorso" data-id="' + id + '" data-colore="' + col + '" title="Scegli colore" data-edit></button>').join('') + '</div></div>'
+    + '<div class="campo largo"><label>Descrizione / note</label><textarea rows="2" data-cambia="corso" data-id="' + id + '" data-campo="descrizione" placeholder="Argomenti, docente, materiali…">' + esc(c.descrizione || '') + '</textarea></div>'
+    + '</div></div>';
+
+  h += '<div class="riquadro"><h2>Edizioni in programma</h2><div class="elenco-ed">';
+  if (!future.length) h += '<div class="vuoto">Nessuna edizione in programma.</div>';
+  future.forEach(e => { h += rigaEdizione(c, e, false); });
+  h += '</div></div>';
+
+  if (passate.length) {
+    h += '<div class="riquadro"><h2>Edizioni passate</h2>';
+    if (!ui.mostraPassate) h += '<button class="btn" data-azione="mostraPassate">Mostra ' + passate.length + ' edizioni passate</button>';
+    else { h += '<div class="elenco-ed">'; passate.forEach(e => { h += rigaEdizione(c, e, false); }); h += '</div>'; }
+    h += '</div>';
+  }
+
+  h += '<div style="text-align:right" data-edit><button class="btn pericolo piccolo" data-azione="eliminaCorso" data-id="' + id + '">Elimina corso</button></div>';
+  return h;
+}
+
+// ----- SCHEDA EDIZIONE -----
+function paginaEdizione() {
+  const c = trovaCorso(ui.corsoId);
+  const ed = c && trovaEdizione(ui.corsoId, ui.edizioneId);
+  if (!ed) { ui.edizioneId = null; return paginaCorso(); }
+  const idx = indicePersone();
+  const cid = esc(c.id), eid = esc(ed.id);
+  const presenti = ed.iscritti.filter(i => i.presente).length;
+
+  let h = '<div class="briciole"><button class="link" data-azione="pagina" data-pagina="corsi">Corsi</button><span>›</span>'
+    + '<button class="link" data-azione="apriCorso" data-id="' + cid + '">' + esc(c.nome) + '</button><span>›</span><span>' + esc(fmtBreve(ed.data)) + '</span></div>';
+  h += '<div class="testata"><div><h1>' + esc(c.nome) + '</h1><p>' + esc(fmtEdizione(ed)) + (ed.luogo ? ' · ' + esc(ed.luogo) : '') + '</p></div>'
+    + '<div class="azioni"><button class="btn" data-azione="stampaFirme">Stampa foglio firme</button></div></div>';
+
+  h += '<div class="riquadro"><h2>Dati dell\'edizione</h2><div class="campi">'
+    + '<div class="campo"><label>Data</label><input type="date" value="' + esc(ed.data) + '" data-cambia="ed" data-corso="' + cid + '" data-ed="' + eid + '" data-campo="data" data-ridisegna="si"></div>'
+    + '<div class="campo"><label>Fino al (se dura più giorni)</label><input type="date" value="' + esc(ed.dataFine || '') + '" data-cambia="ed" data-corso="' + cid + '" data-ed="' + eid + '" data-campo="dataFine" data-ridisegna="si"></div>'
+    + '<div class="campo"><label>Orario</label><input type="text" value="' + esc(ed.orario || '') + '" placeholder="es. 9:00 – 18:00" data-cambia="ed" data-corso="' + cid + '" data-ed="' + eid + '" data-campo="orario"></div>'
+    + '<div class="campo"><label>Luogo</label><input type="text" value="' + esc(ed.luogo || '') + '" placeholder="es. Sede OSM Partner Bologna" data-cambia="ed" data-corso="' + cid + '" data-ed="' + eid + '" data-campo="luogo"></div>'
+    + '<div class="campo largo"><label>Note (catering, sala, docente…)</label><textarea rows="2" data-cambia="ed" data-corso="' + cid + '" data-ed="' + eid + '" data-campo="note">' + esc(ed.note || '') + '</textarea></div>'
+    + '</div></div>';
+
+  h += '<div class="riquadro"><h2>Iscritti (' + ed.iscritti.length + ') · Presenti (' + presenti + ')</h2>';
+  h += '<div class="iscrivi" data-edit><input type="search" id="cerca-iscrivi" placeholder="Cerca un cliente da iscrivere: nome, cognome, azienda o consulente" autocomplete="off"><div class="risultati" id="risultati-iscrivi"></div></div>';
+
+  if (ed.iscritti.length) {
+    h += '<div class="conteggi-tipo">' + TIPI.map(t => {
+      const n = ed.iscritti.filter(i => (i.tipo || 'pagante') === t.v).length;
+      return n ? '<span class="etichetta et-tipo-' + t.v + '">' + esc(t.l) + ': ' + n + '</span>' : '';
+    }).join('') + '</div>';
+    h += '<div class="tabella-wrap"><table><thead><tr><th>#</th><th>Cliente</th><th>Azienda · Consulente</th><th>Tipo</th><th>Allergie</th><th>Presenza</th><th>Note</th><th data-edit></th></tr></thead><tbody>';
+    ed.iscritti.forEach((i, n) => {
+      const r = idx.get(i.personaId);
+      const iid = esc(i.id);
+      const att = 'data-corso="' + cid + '" data-ed="' + eid + '" data-isc="' + iid + '"';
+      h += '<tr><td class="num">' + (n + 1) + '</td>'
+        + '<td>' + (r ? '<button class="link" data-azione="schedaCliente" data-id="' + esc(i.personaId) + '">' + esc(nomePersona(r.persona)) + '</button>' : '<span style="color:var(--grigio)">Cliente non più in anagrafica</span>') + '</td>'
+        + '<td>' + (r ? esc(r.azienda.name) + '<small>' + esc(r.consulente.name) + ' · ' + esc(r.partner.name) + '</small>' : '') + '</td>'
+        + '<td><select data-cambia="isc" ' + att + ' data-campo="tipo" data-ridisegna="si">' + TIPI.map(t => '<option value="' + t.v + '"' + ((i.tipo || 'pagante') === t.v ? ' selected' : '') + '>' + esc(t.l) + '</option>').join('') + '</select></td>'
+        + '<td>' + (r && r.persona.allergie ? esc(r.persona.allergie) : '<span style="color:var(--grigio)">—</span>') + '</td>'
+        + '<td><button class="btn-presenza' + (i.presente ? ' si' : '') + '" data-azione="presenza" ' + att + '>' + (i.presente ? 'Presente ✓' : 'Da confermare') + '</button></td>'
+        + '<td><input type="text" value="' + esc(i.note || '') + '" data-cambia="isc" ' + att + ' data-campo="note"></td>'
+        + '<td data-edit><button class="btn-x" title="Togli dall\'edizione" data-azione="rimuoviIscritto" ' + att + '>×</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+    if (ed.iscritti.some(i => !i.presente)) h += '<div style="margin-top:12px" data-edit><button class="btn piccolo" data-azione="tuttiPresenti">Segna tutti presenti</button></div>';
+  } else {
+    h += '<div class="vuoto">Nessun iscritto. Cerca un cliente qui sopra per iscriverlo.</div>';
+  }
+  h += '</div>';
+  h += '<div style="text-align:right" data-edit><button class="btn pericolo piccolo" data-azione="eliminaEdizione">Elimina edizione</button></div>';
+  return h;
+}
+
+function risultatiIscrivi(q) {
+  const box = document.getElementById('risultati-iscrivi');
+  if (!box) return;
+  q = (q || '').trim().toLowerCase();
+  if (!q) { box.classList.remove('aperti'); box.innerHTML = ''; return; }
+  const ed = trovaEdizione(ui.corsoId, ui.edizioneId);
+  const gia = new Set(ed ? ed.iscritti.map(i => i.personaId) : []);
+  const trovati = [];
+  indicePersone().forEach((r, id) => {
+    if (gia.has(id)) return;
+    const testo = [r.persona.nome, r.persona.cognome, r.azienda.name, r.consulente.name, r.partner.name].join(' ').toLowerCase();
+    if (q.split(/\s+/).every(p => testo.includes(p))) trovati.push(r);
+  });
+  trovati.sort((a, b) => nomePersona(a.persona).localeCompare(nomePersona(b.persona)));
+  box.innerHTML = trovati.length
+    ? trovati.slice(0, 15).map(r => '<button data-azione="iscrivi" data-id="' + esc(r.persona.id) + '">' + esc(nomePersona(r.persona)) + ' <small>— ' + esc(r.azienda.name) + ' · ' + esc(r.consulente.name) + '</small></button>').join('')
+    : '<div class="nessuno">Nessun cliente trovato. I clienti si aggiungono nella pagina Clienti.</div>';
+  box.classList.add('aperti');
+}
+
+// ----- CLIENTI -----
+function paginaClienti() {
+  const q = ui.cercaClienti.trim().toLowerCase();
+  const corrisponde = (...testi) => !q || testi.join(' ').toLowerCase().includes(q);
+  const fattiPer = new Map();
+  state.corsi.forEach(c => c.edizioni.forEach(e => e.iscritti.forEach(i => { if (i.presente) fattiPer.set(i.personaId, (fattiPer.get(i.personaId) || 0) + 1); })));
+  const totAziende = state.partners.reduce((s, p) => s + p.consulenti.reduce((s2, c) => s2 + c.aziende.length, 0), 0);
+  const totPersone = indicePersone().size;
+
+  let h = '<div class="testata"><div><h1>Clienti</h1><p>Partner → Consulente → Azienda → Cliente · ' + totAziende + (totAziende === 1 ? ' azienda, ' : ' aziende, ') + totPersone + (totPersone === 1 ? ' cliente' : ' clienti') + '</p></div>'
+    + '<div class="azioni"><input type="search" id="cerca-clienti" class="sempre-attivo" placeholder="Cerca cliente, azienda, consulente" value="' + esc(ui.cercaClienti) + '" style="width:260px">'
+    + '<button class="btn primario" data-azione="aggiungi" data-livello="partner" data-edit>+ Partner</button></div></div>';
+
+  if (!state.partners.length) return h + '<div class="riquadro vuoto">Nessun partner. Inizia con "+ Partner", poi aggiungi consulenti, aziende e clienti.</div>';
+
+  const freccia = id => '<button class="freccia' + (q || ui.aperti.has(id) ? ' aperta' : '') + '" data-azione="apri" data-id="' + esc(id) + '" title="Apri / chiudi">▸</button>';
+  const aperto = id => (q || ui.aperti.has(id)) ? ' aperti' : '';
+  const nome = (livello, n) => '<input type="text" class="nome-nodo" value="' + esc(n.name) + '" data-cambia="nodo" data-livello="' + livello + '" data-id="' + esc(n.id) + '" data-campo="name">';
+  const x = (livello, id) => '<button class="btn-x" title="Elimina" data-azione="elimina" data-livello="' + livello + '" data-id="' + esc(id) + '" data-edit>×</button>';
+
+  let mostrati = 0;
+  h += '<div class="albero">';
+  state.partners.forEach(p => {
+    const partnerOk = corrisponde(p.name);
+    let hc = '';
+    p.consulenti.forEach(c => {
+      const consOk = partnerOk || corrisponde(c.name);
+      let ha = '';
+      c.aziende.forEach(a => {
+        const azOk = consOk || corrisponde(a.name);
+        const persone = a.persone.filter(pe => azOk || corrisponde(pe.nome, pe.cognome));
+        if (q && !azOk && !persone.length) return;
+        ha += '<div class="nodo nodo-azienda"><div class="riga-nodo">' + freccia(a.id) + '<span class="pallino p-azienda"></span><span class="tipo-nodo">Azienda</span>' + nome('azienda', a)
+          + '<span class="conteggio">' + a.persone.length + (a.persone.length === 1 ? ' cliente' : ' clienti') + '</span>' + x('azienda', a.id) + '</div>'
+          + '<div class="persone' + aperto(a.id) + '">'
+          + persone.map(pe => {
+            const n = fattiPer.get(pe.id) || 0;
+            return '<div class="persona"><button class="link" data-azione="schedaCliente" data-id="' + esc(pe.id) + '">' + esc(nomePersona(pe)) + '</button>'
+              + (n ? '<span class="etichetta et-fatto">' + n + (n === 1 ? ' corso fatto' : ' corsi fatti') + '</span>' : '<span class="etichetta et-tipo-pagante">Nessun corso</span>')
+              + x('persona', pe.id) + '</div>';
+          }).join('')
+          + '<div class="nuova-persona" data-edit><input type="text" placeholder="Nome" id="np-nome-' + esc(a.id) + '" data-invio="' + esc(a.id) + '"><input type="text" placeholder="Cognome" id="np-cognome-' + esc(a.id) + '" data-invio="' + esc(a.id) + '">'
+          + '<button class="btn piccolo" data-azione="aggiungiPersona" data-id="' + esc(a.id) + '">+ Cliente</button></div>'
+          + '</div></div>';
+      });
+      if (q && !consOk && !ha) return;
+      hc += '<div class="nodo"><div class="riga-nodo">' + freccia(c.id) + '<span class="pallino p-consulente"></span><span class="tipo-nodo">Consulente</span>' + nome('consulente', c)
+        + '<span class="conteggio">' + c.aziende.length + (c.aziende.length === 1 ? ' azienda' : ' aziende') + '</span>'
+        + '<button class="btn piccolo" data-azione="aggiungi" data-livello="azienda" data-id="' + esc(c.id) + '" data-edit>+ Azienda</button>' + x('consulente', c.id) + '</div>'
+        + '<div class="figli' + aperto(c.id) + '">' + (ha || '<div class="vuoto" style="padding:10px">Nessuna azienda</div>') + '</div></div>';
+    });
+    if (q && !partnerOk && !hc) return;
+    mostrati++;
+    h += '<div class="nodo"><div class="riga-nodo">' + freccia(p.id) + '<span class="pallino p-partner"></span><span class="tipo-nodo">Partner</span>' + nome('partner', p)
+      + '<span class="conteggio">' + p.consulenti.length + (p.consulenti.length === 1 ? ' consulente' : ' consulenti') + '</span>'
+      + '<button class="btn piccolo" data-azione="aggiungi" data-livello="consulente" data-id="' + esc(p.id) + '" data-edit>+ Consulente</button>' + x('partner', p.id) + '</div>'
+      + '<div class="figli' + aperto(p.id) + '">' + (hc || '<div class="vuoto" style="padding:10px">Nessun consulente</div>') + '</div></div>';
+  });
+  h += '</div>';
+  if (q && !mostrati) h += '<div class="riquadro vuoto">Nessun risultato per "' + esc(ui.cercaClienti) + '".</div>';
+  return h;
+}
+
+// ----- AMMINISTRAZIONE -----
+function paginaAdmin() {
+  if (!sessione || sessione.ruolo !== 'admin') { ui.pagina = 'calendario'; return paginaCalendario(); }
+  const a = state.authAdmin || {};
+  let h = '<div class="testata"><div><h1>Amministrazione</h1><p>Chi può entrare nel portale</p></div></div>';
+  h += '<div class="riquadro"><h2>Persone abilitate</h2><div class="tabella-wrap"><table><thead><tr><th>Nome</th><th>Email</th><th>Ruolo</th><th></th></tr></thead><tbody>'
+    + '<tr><td>' + esc((a.nome || '') + ' ' + (a.cognome || '')) + '</td><td>' + esc(a.email) + '</td><td><span class="etichetta et-programma">Amministratore</span></td><td></td></tr>';
+  state.authUsers.forEach(u => {
+    h += '<tr><td>' + esc((u.nome || '') + ' ' + (u.cognome || '')) + '</td><td>' + esc(u.email) + '</td>'
+      + '<td><select data-azione-cambio="ruoloUtente" data-id="' + esc(u.id) + '">'
+      + '<option value="collaboratore"' + (u.ruolo !== 'consulente' ? ' selected' : '') + '>Collaboratore (modifica)</option>'
+      + '<option value="consulente"' + (u.ruolo === 'consulente' ? ' selected' : '') + '>Consulente (sola lettura)</option></select></td>'
+      + '<td><button class="btn-x" title="Togli l\'accesso a questo portale" data-azione="rimuoviUtente" data-id="' + esc(u.id) + '">×</button></td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  h += '<div class="riquadro"><h2>Aggiungi una persona</h2><p style="color:var(--grigio);font-size:.84rem;margin:-6px 0 12px">L\'accesso è quello unico OSM: se la persona entra già in un altro portale OSM userà la sua password di sempre e la password qui sotto viene ignorata.</p>'
+    + '<div class="campi">'
+    + '<div class="campo"><label>Nome</label><input type="text" id="nu-nome"></div>'
+    + '<div class="campo"><label>Cognome</label><input type="text" id="nu-cognome"></div>'
+    + '<div class="campo"><label>Email</label><input type="email" id="nu-email"></div>'
+    + '<div class="campo"><label>Password iniziale (min. 6 caratteri)</label><input type="text" id="nu-password"></div>'
+    + '<div class="campo"><label>Ruolo</label><select id="nu-ruolo"><option value="collaboratore">Collaboratore (modifica)</option><option value="consulente">Consulente (sola lettura)</option></select></div>'
+    + '</div><div style="margin-top:14px"><button class="btn primario" data-azione="aggiungiUtente">Aggiungi</button></div></div>';
+
+  h += '<div class="riquadro"><h2>La mia password</h2><div class="campi">'
+    + '<div class="campo"><label>Password attuale</label><input type="password" id="pw-attuale"></div>'
+    + '<div class="campo"><label>Nuova password</label><input type="password" id="pw-nuova"></div>'
+    + '</div><div style="margin-top:14px"><button class="btn" data-azione="cambiaPassword">Cambia password</button></div></div>';
+
+  h += '<div class="riquadro"><h2>Copia di sicurezza</h2><p style="color:var(--grigio);font-size:.84rem;margin-bottom:12px">Scarica tutti i dati del portale in un file.</p><button class="btn" data-azione="backup">Scarica copia (JSON)</button></div>';
+  return h;
+}
+
+// ===================== MODALI =====================
+function apriModale(m) { ui.modale = m; disegnaModale(); bloccaSeSolaLettura(); }
+function chiudiModale() { ui.modale = null; document.getElementById('modale').classList.remove('aperta'); }
+
+function disegnaModale() {
+  const m = ui.modale;
+  const box = document.getElementById('modale-box');
+  const chiudi = '<button class="btn-x" data-azione="chiudiModale" title="Chiudi">×</button>';
+  box.classList.remove('stretta');
+  if (m.tipo === 'nuovoCorso') {
+    box.classList.add('stretta');
+    box.innerHTML = chiudi + '<h2>Nuovo corso</h2><p class="sotto">Crea una nuova sezione corso.</p>'
+      + '<div class="campi"><div class="campo largo"><label>Nome del corso</label><input type="text" id="nc-nome" placeholder="es. Corso Time Management"></div>'
+      + '<div class="campo largo"><label>Colore</label><div class="colori" id="nc-colori">' + COLORI.map((c, i) => '<button type="button" class="' + (i === (m.colore || 0) ? 'scelto' : '') + '" style="background:' + c + '" data-azione="ncColore" data-i="' + i + '"></button>').join('') + '</div></div>'
+      + '<div class="campo largo"><label>Descrizione (facoltativa)</label><textarea id="nc-descr" rows="2"></textarea></div></div>'
+      + '<div class="modale-piede"><button class="btn" data-azione="chiudiModale">Annulla</button><button class="btn primario" data-azione="salvaNuovoCorso">Crea corso</button></div>';
+    setTimeout(() => { const el = document.getElementById('nc-nome'); if (el) el.focus(); }, 30);
+  } else if (m.tipo === 'nuovaEdizione') {
+    const c = trovaCorso(ui.corsoId);
+    box.classList.add('stretta');
+    box.innerHTML = chiudi + '<h2>Nuova edizione</h2><p class="sotto">' + esc(c ? c.nome : '') + '</p>'
+      + '<div class="campi"><div class="campo"><label>Data</label><input type="date" id="ne-data"></div>'
+      + '<div class="campo"><label>Fino al (facoltativo)</label><input type="date" id="ne-fine"></div>'
+      + '<div class="campo"><label>Orario</label><input type="text" id="ne-orario" placeholder="es. 9:00 – 18:00"></div>'
+      + '<div class="campo"><label>Luogo</label><input type="text" id="ne-luogo" placeholder="es. Sede OSM Partner Bologna"></div>'
+      + '<div class="campo largo"><label>Note</label><textarea id="ne-note" rows="2"></textarea></div></div>'
+      + '<div class="modale-piede"><button class="btn" data-azione="chiudiModale">Annulla</button><button class="btn primario" data-azione="salvaNuovaEdizione">Aggiungi edizione</button></div>';
+  } else if (m.tipo === 'scheda') {
+    const r = indicePersone().get(m.id);
+    if (!r) { chiudiModale(); return; }
+    const pe = r.persona, pid = esc(pe.id);
+    const storia = storiaPersona(pe.id);
+    const fatti = storia.filter(s => s.isc.presente);
+    const altri = storia.filter(s => !s.isc.presente);
+    const campo = (et, k, ph) => '<div class="campo"><label>' + et + '</label><input type="text" value="' + esc(pe[k] || '') + '" placeholder="' + (ph || '') + '" data-cambia="nodo" data-livello="persona" data-id="' + pid + '" data-campo="' + k + '"></div>';
+    const tabella = righe => '<div class="tabella-wrap"><table><thead><tr><th>Corso</th><th>Data</th><th>Tipo</th><th>Stato</th></tr></thead><tbody>'
+      + righe.map(s => '<tr><td><button class="link" data-azione="vaiEdizione" data-corso="' + esc(s.corso.id) + '" data-ed="' + esc(s.ed.id) + '">' + esc(s.corso.nome) + '</button></td><td>' + esc(fmtBreve(s.ed.data)) + '</td><td>' + etichettaTipo(s.isc.tipo) + '</td><td>' + etichettaStato(statoIscrizione(s.ed, s.isc)) + '</td></tr>').join('')
+      + '</tbody></table></div>';
+    box.innerHTML = chiudi + '<h2>' + esc(nomePersona(pe)) + '</h2><p class="sotto">Scheda cliente · ' + fatti.length + (fatti.length === 1 ? ' corso interaziendale fatto' : ' corsi interaziendali fatti') + '</p>'
+      + '<div class="gerarchia"><div><span>Azienda</span><b>' + esc(r.azienda.name) + '</b></div><div><span>Consulente</span><b>' + esc(r.consulente.name) + '</b></div><div><span>Partner</span><b>' + esc(r.partner.name) + '</b></div></div>'
+      + '<h3>Corsi fatti</h3>' + (fatti.length ? tabella(fatti) : '<div class="vuoto" style="padding:14px">Nessun corso fatto finora.</div>')
+      + (altri.length ? '<h3>Iscrizioni senza presenza confermata</h3>' + tabella(altri) : '')
+      + '<h3>Dati del cliente</h3><div class="campi">'
+      + campo('Nome', 'nome') + campo('Cognome', 'cognome') + campo('Email', 'email') + campo('Telefono', 'telefono')
+      + campo('Ruolo in azienda', 'ruolo', 'es. Titolare') + campo('Allergie / intolleranze', 'allergie', 'Per il catering')
+      + '<div class="campo largo"><label>Note</label><textarea rows="2" data-cambia="nodo" data-livello="persona" data-id="' + pid + '" data-campo="note">' + esc(pe.note || '') + '</textarea></div></div>';
+  }
+  document.getElementById('modale').classList.add('aperta');
+}
+
+// ===================== AZIONI =====================
+function iscrivi(pid) {
+  const c = trovaCorso(ui.corsoId);
+  const ed = trovaEdizione(ui.corsoId, ui.edizioneId);
+  if (!ed) return;
+  if (ed.iscritti.some(i => i.personaId === pid)) { avviso('Già iscritto a questa edizione'); return; }
+  // Ha già fatto questo corso? Allora è un ripetente
+  const giaFatto = c.edizioni.some(e => e.id !== ed.id && e.iscritti.some(i => i.personaId === pid && i.presente));
+  ed.iscritti.push({ id: uid(), personaId: pid, tipo: giaFatto ? 'ripetente' : 'pagante', presente: false, note: '' });
+  save();
+  disegna();
+  const r = indicePersone().get(pid);
+  avviso('Iscrizione fatta: ' + (r ? nomePersona(r.persona) : 'cliente') + (giaFatto ? ' · ha già fatto questo corso, segnato come Ripetente' : ''));
+  const campo = document.getElementById('cerca-iscrivi');
+  if (campo) campo.focus();
+}
+
+function elimina(livello, id) {
+  const r = trovaNodo(livello, id);
+  if (!r) return;
+  const persone = personeDelNodo(livello, r.nodo);
+  const conCorsi = persone.filter(pe => storiaPersona(pe.id).length > 0);
+  if (conCorsi.length) {
+    alert('Non si può eliminare: ' + (livello === 'persona' ? 'questo cliente ha' : conCorsi.length + (conCorsi.length === 1 ? ' cliente ha' : ' clienti hanno')) + ' corsi registrati (iscrizioni o presenze).\n\nPer non perdere lo storico, prima togli le iscrizioni dalle edizioni.');
+    return;
+  }
+  const nomi = { partner: 'il partner', consulente: 'il consulente', azienda: 'l\'azienda', persona: 'il cliente' };
+  const nomeNodo = livello === 'persona' ? nomePersona(r.nodo) : r.nodo.name;
+  const extra = livello !== 'persona' && persone.length ? ' e i suoi ' + persone.length + ' clienti' : '';
+  if (!confirm('Eliminare ' + nomi[livello] + ' "' + nomeNodo + '"' + extra + '?')) return;
+  r.lista.splice(r.lista.indexOf(r.nodo), 1);
+  save(); disegna();
+}
+
+function stampaFirme() {
+  const c = trovaCorso(ui.corsoId);
+  const ed = trovaEdizione(ui.corsoId, ui.edizioneId);
+  if (!ed) return;
+  const idx = indicePersone();
+  const righe = ed.iscritti.map(i => ({ i, r: idx.get(i.personaId) }))
+    .sort((a, b) => (a.r ? (a.r.persona.cognome || '') : '').localeCompare(b.r ? (b.r.persona.cognome || '') : ''));
+  const vuote = Math.max(0, 5 - righe.length) + 3;
+  let corpo = righe.map((x, n) => '<tr><td>' + (n + 1) + '</td><td>' + esc(x.r ? (x.r.persona.cognome + ' ' + x.r.persona.nome).trim() : '—') + '</td><td>' + esc(x.r ? x.r.azienda.name : '') + '</td><td>' + esc(x.r ? x.r.consulente.name : '') + '</td><td>' + esc(nomeTipo(x.i.tipo)) + '</td><td></td></tr>').join('');
+  for (let k = 0; k < vuote; k++) corpo += '<tr><td>' + (righe.length + k + 1) + '</td><td></td><td></td><td></td><td></td><td></td></tr>';
+  const html = '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Foglio firme</title><style>'
+    + '@page{size:A4 landscape;margin:12mm}body{font-family:Poppins,Arial,sans-serif;color:#2b2230;margin:0}'
+    + '.t{display:flex;align-items:center;gap:16px;border-bottom:3px solid #b3468d;padding-bottom:10px;margin-bottom:14px}.t img{width:70px}'
+    + 'h1{font-size:20px;margin:0;color:#6e2456}p{margin:2px 0 0;font-size:13px;color:#555}'
+    + 'table{width:100%;border-collapse:collapse;font-size:12.5px}th{background:#f6e6f0;color:#6e2456;text-align:left;padding:7px 8px;border:1px solid #d9c4d2}'
+    + 'td{border:1px solid #d9c4d2;padding:0 8px;height:30px}td:first-child{width:28px;color:#888}td:last-child{width:32%}'
+    + '</style></head><body><div class="t"><img src="' + LOGO + '"><div><h1>' + esc(c.nome) + ' — Foglio firme</h1><p>' + esc(fmtEdizione(ed)) + (ed.orario ? ' · ' + esc(ed.orario) : '') + (ed.luogo ? ' · ' + esc(ed.luogo) : '') + '</p></div></div>'
+    + '<table><thead><tr><th>#</th><th>Cognome e nome</th><th>Azienda</th><th>Consulente</th><th>Tipo</th><th>Firma</th></tr></thead><tbody>' + corpo + '</tbody></table></body></html>';
+  const f = document.createElement('iframe');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1500); }, 400);
+}
+
+async function aggiungiUtente() {
+  const v = id => document.getElementById(id).value.trim();
+  const nome = v('nu-nome'), cognome = v('nu-cognome'), email = v('nu-email').toLowerCase(), pwd = document.getElementById('nu-password').value, ruolo = v('nu-ruolo');
+  if (!email || !email.includes('@')) { avviso('Scrivi un\'email valida'); return; }
+  if (profiloPerEmail(email)) { avviso('Questa persona è già abilitata'); return; }
+  if (!pwd || pwd.length < 6) { avviso('La password iniziale deve avere almeno 6 caratteri'); return; }
+  const esito = await accessoOsmCreaAccount(email, pwd);
+  if (!esito.ok) { alert(esito.messaggio); return; }
+  state.authUsers.push({ id: uid(), email, nome, cognome, ruolo });
+  await save();
+  disegna();
+  avviso(esito.giaEsistente ? 'Abilitato: userà la sua password OSM di sempre' : 'Persona aggiunta');
+}
+
+function scaricaBackup() {
+  const dati = JSON.parse(JSON.stringify(state));
+  const blob = new Blob([JSON.stringify(dati, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = oggi() + '_backup-portale-corsi-interaziendali.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+document.addEventListener('click', async function(ev) {
+  const el = ev.target.closest('[data-azione]');
+  // Chiude i risultati di ricerca cliccando altrove
+  if (!ev.target.closest('.iscrivi')) { const r = document.getElementById('risultati-iscrivi'); if (r) r.classList.remove('aperti'); }
+  if (ev.target.id === 'modale') { chiudiModale(); return; }
+  if (!el) return;
+  const a = el.dataset.azione, d = el.dataset;
+  const modifica = ['nuovoCorso', 'salvaNuovoCorso', 'coloreCorso', 'eliminaCorso', 'nuovaEdizione', 'salvaNuovaEdizione', 'eliminaEdizione', 'iscrivi', 'rimuoviIscritto', 'presenza', 'tuttiPresenti', 'aggiungi', 'aggiungiPersona', 'elimina'];
+  if (modifica.includes(a) && solaLettura()) return;
+
+  switch (a) {
+    case 'pagina':
+      ui.pagina = d.pagina; ui.corsoId = null; ui.edizioneId = null; ui.mostraPassate = false;
+      disegna(); window.scrollTo(0, 0); break;
+    case 'esci': esci(); break;
+
+    // ----- corsi -----
+    case 'apriCorso': ui.pagina = 'corsi'; ui.corsoId = d.id; ui.edizioneId = null; ui.mostraPassate = false; disegna(); window.scrollTo(0, 0); break;
+    case 'apriEdizione': ui.pagina = 'corsi'; ui.corsoId = d.corso; ui.edizioneId = d.ed; disegna(); window.scrollTo(0, 0); break;
+    case 'vaiEdizione': chiudiModale(); ui.pagina = 'corsi'; ui.corsoId = d.corso; ui.edizioneId = d.ed; disegna(); window.scrollTo(0, 0); break;
+    case 'mostraPassate': ui.mostraPassate = true; disegna(); break;
+    case 'nuovoCorso': apriModale({ tipo: 'nuovoCorso', colore: state.corsi.length % COLORI.length }); break;
+    case 'ncColore':
+      ui.modale.colore = Number(d.i);
+      document.querySelectorAll('#nc-colori button').forEach(b => b.classList.toggle('scelto', b === el));
+      break;
+    case 'salvaNuovoCorso': {
+      const nome = document.getElementById('nc-nome').value.trim();
+      if (!nome) { avviso('Scrivi il nome del corso'); return; }
+      const c = { id: uid(), nome, colore: COLORI[ui.modale.colore || 0], descrizione: document.getElementById('nc-descr').value.trim(), edizioni: [] };
+      state.corsi.push(c);
+      chiudiModale(); save();
+      ui.pagina = 'corsi'; ui.corsoId = c.id; ui.edizioneId = null;
+      disegna(); avviso('Corso creato: ora aggiungi la prima edizione');
+      break;
+    }
+    case 'coloreCorso': { const c = trovaCorso(d.id); if (c) { c.colore = d.colore; save(); disegna(); } break; }
+    case 'eliminaCorso': {
+      const c = trovaCorso(d.id); if (!c) return;
+      const isc = c.edizioni.reduce((s, e) => s + e.iscritti.length, 0);
+      if (isc) { alert('Non si può eliminare: il corso ha ' + isc + ' iscrizioni registrate. Per non perdere lo storico dei clienti, prima togli gli iscritti dalle edizioni.'); return; }
+      if (!confirm('Eliminare il corso "' + c.nome + '" con le sue ' + c.edizioni.length + ' edizioni?')) return;
+      state.corsi.splice(state.corsi.indexOf(c), 1);
+      ui.corsoId = null; save(); disegna(); break;
+    }
+    case 'nuovaEdizione': apriModale({ tipo: 'nuovaEdizione' }); break;
+    case 'salvaNuovaEdizione': {
+      const c = trovaCorso(ui.corsoId); if (!c) return;
+      const data = document.getElementById('ne-data').value;
+      if (!data) { avviso('Scegli la data dell\'edizione'); return; }
+      const fine = document.getElementById('ne-fine').value;
+      const ed = { id: uid(), data, dataFine: fine && fine > data ? fine : '', orario: document.getElementById('ne-orario').value.trim(), luogo: document.getElementById('ne-luogo').value.trim(), note: document.getElementById('ne-note').value.trim(), iscritti: [] };
+      c.edizioni.push(ed);
+      chiudiModale(); save();
+      ui.edizioneId = ed.id; disegna(); window.scrollTo(0, 0);
+      avviso('Edizione del ' + fmtBreve(data) + ' aggiunta');
+      break;
+    }
+    case 'eliminaEdizione': {
+      const c = trovaCorso(ui.corsoId), ed = trovaEdizione(ui.corsoId, ui.edizioneId); if (!ed) return;
+      if (ed.iscritti.length) { alert('Non si può eliminare: l\'edizione ha ' + ed.iscritti.length + ' iscritti. Prima toglili, così lo storico dei clienti resta corretto.'); return; }
+      if (!confirm('Eliminare l\'edizione del ' + fmtData(ed.data) + '?')) return;
+      c.edizioni.splice(c.edizioni.indexOf(ed), 1);
+      ui.edizioneId = null; save(); disegna(); break;
+    }
+    case 'iscrivi': iscrivi(d.id); break;
+    case 'rimuoviIscritto': {
+      const ed = trovaEdizione(d.corso, d.ed); if (!ed) return;
+      const i = ed.iscritti.find(x => x.id === d.isc); if (!i) return;
+      const r = indicePersone().get(i.personaId);
+      if (!confirm('Togliere ' + (r ? nomePersona(r.persona) : 'questo iscritto') + ' da questa edizione?' + (i.presente ? '\nAttenzione: la presenza era già confermata, il corso non risulterà più fatto.' : ''))) return;
+      ed.iscritti.splice(ed.iscritti.indexOf(i), 1);
+      save(); disegna(); break;
+    }
+    case 'presenza': {
+      const ed = trovaEdizione(d.corso, d.ed); if (!ed) return;
+      const i = ed.iscritti.find(x => x.id === d.isc); if (!i) return;
+      i.presente = !i.presente;
+      save(); disegna();
+      avviso(i.presente ? 'Presenza confermata: corso segnato come fatto' : 'Presenza tolta');
+      break;
+    }
+    case 'tuttiPresenti': {
+      const ed = trovaEdizione(ui.corsoId, ui.edizioneId); if (!ed) return;
+      const n = ed.iscritti.filter(i => !i.presente).length;
+      if (!confirm('Confermare la presenza di tutti i ' + n + ' iscritti ancora da confermare?')) return;
+      ed.iscritti.forEach(i => { i.presente = true; });
+      save(); disegna(); break;
+    }
+    case 'stampaFirme': stampaFirme(); break;
+
+    // ----- clienti -----
+    case 'apri':
+      if (ui.aperti.has(d.id)) ui.aperti.delete(d.id); else ui.aperti.add(d.id);
+      disegna(); break;
+    case 'aggiungi': {
+      const nuovo = { id: uid() };
+      if (d.livello === 'partner') { Object.assign(nuovo, { name: 'Nuovo partner', consulenti: [] }); state.partners.push(nuovo); }
+      else if (d.livello === 'consulente') { const r = trovaNodo('partner', d.id); if (!r) return; Object.assign(nuovo, { name: 'Nuovo consulente', aziende: [] }); r.nodo.consulenti.push(nuovo); ui.aperti.add(d.id); }
+      else if (d.livello === 'azienda') { const r = trovaNodo('consulente', d.id); if (!r) return; Object.assign(nuovo, { name: 'Nuova azienda', persone: [] }); r.nodo.aziende.push(nuovo); ui.aperti.add(d.id); }
+      ui.aperti.add(nuovo.id);
+      save(); disegna();
+      const campo = document.querySelector('.nome-nodo[data-id="' + nuovo.id + '"]');
+      if (campo) { campo.focus(); campo.select(); }
+      break;
+    }
+    case 'aggiungiPersona': aggiungiPersona(d.id); break;
+    case 'elimina': elimina(d.livello, d.id); break;
+    case 'schedaCliente': apriModale({ tipo: 'scheda', id: d.id }); break;
+    case 'chiudiModale': chiudiModale(); break;
+
+    // ----- amministrazione -----
+    case 'aggiungiUtente': aggiungiUtente(); break;
+    case 'rimuoviUtente': {
+      const u = state.authUsers.find(x => x.id === d.id); if (!u) return;
+      if (!confirm('Togliere a ' + u.email + ' l\'accesso a questo portale? (Gli altri portali OSM non cambiano.)')) return;
+      state.authUsers.splice(state.authUsers.indexOf(u), 1);
+      save(); disegna(); break;
+    }
+    case 'cambiaPassword': {
+      const err = await accessoOsmCambiaPassword(document.getElementById('pw-attuale').value, document.getElementById('pw-nuova').value);
+      if (err) alert(err); else { avviso('Password cambiata: vale per tutti i portali OSM'); document.getElementById('pw-attuale').value = ''; document.getElementById('pw-nuova').value = ''; }
+      break;
+    }
+    case 'backup': scaricaBackup(); break;
+  }
+});
+
+function aggiungiPersona(aziendaId) {
+  const r = trovaNodo('azienda', aziendaId); if (!r) return;
+  const n = document.getElementById('np-nome-' + aziendaId), c = document.getElementById('np-cognome-' + aziendaId);
+  const nome = n.value.trim(), cognome = c.value.trim();
+  if (!nome && !cognome) { avviso('Scrivi almeno nome o cognome'); return; }
+  if (r.nodo.persone.some(p => (p.nome || '').toLowerCase() === nome.toLowerCase() && (p.cognome || '').toLowerCase() === cognome.toLowerCase())) { avviso('Cliente già presente in questa azienda'); return; }
+  r.nodo.persone.push({ id: uid(), nome, cognome, email: '', telefono: '', ruolo: '', allergie: '', note: '' });
+  save(); disegna();
+  avviso('Cliente aggiunto: ' + (nome + ' ' + cognome).trim());
+  const nn = document.getElementById('np-nome-' + aziendaId); if (nn) nn.focus();
+}
+
+/* Modifiche ai campi (si salvano quando si esce dal campo) */
+document.addEventListener('change', function(ev) {
+  const el = ev.target;
+  if (el.dataset.azioneCambio === 'ruoloUtente') {
+    const u = state.authUsers.find(x => x.id === el.dataset.id);
+    if (u) { u.ruolo = el.value; save(); avviso('Ruolo aggiornato'); }
+    return;
+  }
+  if (!el.dataset.cambia || solaLettura()) return;
+  const d = el.dataset, campo = d.campo;
+  const v = typeof el.value === 'string' && el.tagName !== 'TEXTAREA' && el.type !== 'date' ? el.value.trim() : el.value;
+  let ridisegnaScheda = false;
+  if (d.cambia === 'nodo') {
+    const r = trovaNodo(d.livello, d.id); if (!r) return;
+    if (campo === 'name' && !v) { avviso('Il nome non può restare vuoto'); el.value = r.nodo.name; return; }
+    r.nodo[campo] = v;
+    ridisegnaScheda = d.livello === 'persona' && (campo === 'nome' || campo === 'cognome');
+  } else if (d.cambia === 'corso') {
+    const c = trovaCorso(d.id); if (!c) return;
+    if (campo === 'nome' && !v) { avviso('Il nome del corso non può restare vuoto'); el.value = c.nome; return; }
+    c[campo] = v;
+  } else if (d.cambia === 'ed') {
+    const ed = trovaEdizione(d.corso, d.ed); if (!ed) return;
+    if (campo === 'data' && !v) { avviso('La data è obbligatoria'); el.value = ed.data; return; }
+    if (campo === 'dataFine' && v && v <= ed.data) { avviso('La data di fine deve essere dopo la data di inizio'); el.value = ed.dataFine || ''; return; }
+    ed[campo] = v;
+  } else if (d.cambia === 'isc') {
+    const ed = trovaEdizione(d.corso, d.ed); if (!ed) return;
+    const i = ed.iscritti.find(x => x.id === d.isc); if (!i) return;
+    i[campo] = v;
+  }
+  save();
+  if (d.ridisegna === 'si') disegna();
+  else if (ui.modale && ui.modale.tipo === 'scheda') {
+    // aggiorna la pagina sotto senza toccare la scheda aperta (così il cursore resta dov'è)
+    const y = window.scrollY, m = ui.modale; ui.modale = null; disegna(); ui.modale = m; window.scrollTo(0, y);
+    if (ridisegnaScheda) document.querySelector('#modale-box h2').textContent = nomePersona(trovaNodo('persona', m.id).nodo);
+  } else if (d.cambia === 'nodo' && d.livello === 'persona') disegna();
+});
+
+document.addEventListener('input', function(ev) {
+  if (ev.target.id === 'cerca-iscrivi') risultatiIscrivi(ev.target.value);
+  if (ev.target.id === 'cerca-clienti') {
+    ui.cercaClienti = ev.target.value;
+    const pos = ev.target.selectionStart;
+    disegna();
+    const c = document.getElementById('cerca-clienti');
+    if (c) { c.focus(); c.setSelectionRange(pos, pos); }
+  }
+});
+
+document.addEventListener('keydown', function(ev) {
+  if (ev.key === 'Escape' && ui.modale) { chiudiModale(); return; }
+  if (ev.key !== 'Enter') return;
+  const t = ev.target;
+  if (t.id === 'login-email' || t.id === 'login-password') { login(); return; }
+  if (t.dataset && t.dataset.invio) { ev.preventDefault(); aggiungiPersona(t.dataset.invio); return; }
+  if (t.id === 'cerca-iscrivi') {
+    const primo = document.querySelector('#risultati-iscrivi button[data-azione="iscrivi"]');
+    if (primo) { ev.preventDefault(); iscrivi(primo.dataset.id); }
+    return;
+  }
+  if (t.classList && t.classList.contains('nome-nodo')) { t.blur(); return; }
+  if (ui.modale && ui.modale.tipo === 'nuovoCorso' && t.id === 'nc-nome') document.querySelector('[data-azione="salvaNuovoCorso"]').click();
+});
+
+// ===================== AVVIO =====================
+(async function avvio() {
+  if (typeof accessoOsmLogin !== 'function') return;
+  document.getElementById('login-btn').addEventListener('click', login);
+  accessoOsmAggiungiLinkReset('login-email', document.getElementById('login-btn'));
+  const u = await accessoOsmUtenteCorrente();
+  if (u && u.email) await entra(u.email.toLowerCase());
+})();
+</script>
+</body>
+</html>
