@@ -710,7 +710,7 @@ function paginaEdizione() {
         + '<td>' + (r ? '<button class="link" data-azione="schedaCliente" data-id="' + esc(i.personaId) + '">' + esc(nomePersona(r.persona)) + '</button>' : '<span style="color:var(--grigio)">Cliente non più in anagrafica</span>') + '</td>'
         + '<td>' + (r ? esc(r.azienda.name) + '<small>' + esc(r.consulente.name) + ' · ' + esc(r.partner.name) + '</small>' : '') + '</td>'
         + '<td><select data-cambia="isc" ' + att + ' data-campo="tipo" data-ridisegna="si">' + TIPI.map(t => '<option value="' + t.v + '"' + ((i.tipo || 'pagante') === t.v ? ' selected' : '') + '>' + esc(t.l) + '</option>').join('') + '</select></td>'
-        + '<td>' + (r && r.persona.allergie ? esc(r.persona.allergie) : '<span style="color:var(--grigio)">—</span>') + '</td>'
+        + '<td>' + (r && r.persona.allergie ? esc(r.persona.allergie) + (r.persona.allergieConsenso === 'si' ? '' : '<small style="color:var(--rosso)">Consenso da registrare</small>') : '<span style="color:var(--grigio)">—</span>') + '</td>'
         + '<td><button class="btn-presenza' + (i.presente ? ' si' : '') + '" data-azione="presenza" ' + att + '>' + (i.presente ? 'Presente ✓' : 'Da confermare') + '</button></td>'
         + '<td><input type="text" value="' + esc(i.note || '') + '" data-cambia="isc" ' + att + ' data-campo="note"></td>'
         + '<td data-edit><button class="btn-x" title="Togli dall\'edizione" data-azione="rimuoviIscritto" ' + att + '>×</button></td></tr>';
@@ -887,6 +887,8 @@ function disegnaModale() {
       + '<h3>Dati del cliente</h3><div class="campi">'
       + campo('Nome', 'nome') + campo('Cognome', 'cognome') + campo('Email', 'email') + campo('Telefono', 'telefono')
       + campo('Ruolo in azienda', 'ruolo', 'es. Titolare') + campo('Allergie / intolleranze', 'allergie', 'Per il catering')
+      + '<div class="campo"><label>Consenso del cliente per le allergie</label><select data-cambia="nodo" data-livello="persona" data-id="' + pid + '" data-campo="allergieConsenso"><option value="">Da registrare</option><option value="si"' + (pe.allergieConsenso === 'si' ? ' selected' : '') + '>Sì, lo ha dato</option></select></div>'
+      + '<p class="campo largo" style="color:var(--grigio);font-size:.8rem">Le allergie sono dati sulla salute: scrivile solo se il cliente è d\'accordo, usale solo per il catering e svuota il campo quando non servono più.</p>'
       + '<div class="campo largo"><label>Note</label><textarea rows="2" data-cambia="nodo" data-livello="persona" data-id="' + pid + '" data-campo="note">' + esc(pe.note || '') + '</textarea></div></div>';
   }
   document.getElementById('modale').classList.add('aperta');
